@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: hl-arcade
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: FRONTEND_URL
+        value: https://arcade.web3gaming.online
+      - key: DISCORD_CALLBACK_URL
+        value: https://arcade.web3gaming.online/auth/discord/callback
+      - key: DISCORD_REST_ONLY
+        value: "true"
+      - key: EMISSION_CRON_UTC
+        value: "0 2 * * *"
+      - key: DISCORD_TOP_LIMIT
+        value: "10"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_SECRET
+        generateValue: true
+      - key: MONGODB_URI
+        sync: false
+      - key: DISCORD_CLIENT_ID
+        sync: false
+      - key: DISCORD_CLIENT_SECRET
+        sync: false
+      - key: DISCORD_BOT_TOKEN
+        sync: false
+      - key: EMISSION_CHANNEL_ID
+        sync: false

@@ -1,0 +1,26 @@
+{
+  "name": "hl-arcade",
+  "version": "1.0.0",
+  "description": "HL Arcade — Full-stack Web3 Arcade & Discord Bot Daily Emission Engine for HL Token (HL)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "preview": "node preview-server.js",
+    "test": "node --test tests/emission.test.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "discord.js": "^14.18.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "express-session": "^1.18.1",
+    "helmet": "^8.0.0",
+    "mongoose": "^8.10.0",
+    "node-cron": "^3.0.3"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
