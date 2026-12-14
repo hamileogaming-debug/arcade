@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HL Arcade — Web3 Arcade &amp; HL Token Rewards</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">HL</span>
+        <div>
+          <h1 class="brand-title">HL ARCADE</h1>
+          <p class="brand-sub">Play. Compete. Earn HL Token.</p>
+        </div>
+      </div>
+
+      <div id="authSection" class="auth-section">
+        <a href="/auth/google" class="btn btn-google" id="googleLoginBtn">Login with Gmail</a>
+        <a href="/auth/discord" class="btn btn-discord" id="loginBtn">Login with Discord</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-grid">
+    <!-- Season & Emission Banner -->
+    <section class="card season-card">
+      <div class="season-header">
+        <div>
+          <span class="pill" id="seasonBadge">SEASON 1 · DAY 1 / 90</span>
+          <h2 class="section-title">Daily HL Emission Pool</h2>
+        </div>
+        <div class="countdown-box">
+          <span class="label">NEXT EMISSION IN</span>
+          <span class="mono-value" id="emissionCountdown">--:--:--</span>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <span class="label">DAYS LEFT</span>
+          <span class="stat-value" id="daysLeft">--</span>
+        </div>
+        <div class="stat-box">
+          <span class="label">DAILY WEB POOL</span>
+          <span class="stat-value accent-cyan" id="dailyWebPool">7,000 HL</span>
+        </div>
+        <div class="stat-box">
+          <span class="label">DAILY DISCORD POOL</span>
+          <span class="stat-value accent-violet" id="dailyDiscordPool">3,000 HL</span>
+        </div>
+        <div class="stat-box">
+          <span class="label">REMAINING SUPPLY</span>
+          <span class="stat-value" id="remainingSupply">1,000,000 HL</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Player Dashboard & Wallet Binding -->
+    <section class="card profile-card" id="profileCard">
+      <div class="profile-header">
+        <div class="profile-identity">
+          <img id="userAvatar" class="avatar hidden" alt="Discord Avatar" />
+          <div>
+            <h2 class="section-title" id="userName">Connect Gmail or Discord to Play</h2>
+            <p class="muted" id="userSubtitle">Sign in to track your scores and earn daily HL Tokens.</p>
+            <a href="/auth/discord?link=1" id="linkDiscordBtn" class="btn btn-discord btn-sm hidden">Link Discord for @Mentions</a>
+          </div>
+        </div>
+        <div class="balance-pill">
+          <span class="label">HL BALANCE</span>
+          <span class="balance-value" id="userBalance">0.0000 HL</span>
+        </div>
+      </div>
+
+      <div class="player-metrics">
+        <div class="metric">
+          <span class="label">TODAY WEB SCORE</span>
+          <span class="mono-value" id="todayWebScore">0</span>
+        </div>
+        <div class="metric">
+          <span class="label">TODAY DISCORD SCORE</span>
+          <span class="mono-value" id="todayDiscordScore">0</span>
+        </div>
+        <div class="metric">
+          <span class="label">TOTAL EARNED</span>
+          <span class="mono-value" id="totalEarnedHL">0.0000 HL</span>
+        </div>
+      </div>
+
+      <form id="walletForm" class="wallet-form">
+        <label for="walletInput" class="label">EVM WALLET ADDRESS (OPTIONAL FOR FUTURE CLAIMS)</label>
+        <div class="wallet-input-row">
+          <input
+            type="text"
+            id="walletInput"
+            placeholder="0x0000000000000000000000000000000000000000"
+            maxlength="42"
+            autocomplete="off"
+          />
+          <button type="submit" class="btn btn-primary" id="saveWalletBtn">Save Wallet</button>
+        </div>
+        <p class="form-feedback" id="walletFeedback"></p>
+      </form>
+    </section>
+
+    <!-- 2 Browser Games Showcase -->
+    <section class="games-section">
+      <div class="section-head">
+        <h2 class="section-title">Arcade Games</h2>
+        <span class="muted">Anti-cheat verified sessions (min 5s play duration)</span>
+      </div>
+
+      <div class="games-grid">
+        <article class="card game-card" data-game="game1">
+          <div class="game-banner game1-banner">
+            <span class="game-tag">GAME 01 · ARCADE</span>
+          </div>
+          <div class="game-body">
+            <h3>Snake Phobia</h3>
+            <p class="muted">Slither, dodge shadows &amp; mongooses, and rack up combos to earn HL Tokens.</p>
+            <div class="game-actions">
+              <button class="btn btn-primary play-game-btn" data-game-id="game1" data-game-title="Snake Phobia" data-game-url="/games/game1/snake-phobia/index.html">Play Snake Phobia</button>
+            </div>
+            <p class="game-status muted" id="status-game1">Ready to play — scores auto-verify on Game Over.</p>
+          </div>
+        </article>
+
+        <article class="card game-card" data-game="game2">
+          <div class="game-banner game2-banner">
+            <span class="game-tag">GAME 02 · SHOOTER</span>
+          </div>
+          <div class="game-body">
+            <h3>Space Shooter</h3>
+            <p class="muted">Blast through alien waves &amp; bosses. Every point counts toward today's HL pool.</p>
+            <div class="game-actions">
+              <button class="btn btn-primary play-game-btn" data-game-id="game2" data-game-title="Space Shooter" data-game-url="/games/game2/space-shooter/index.html">Play Space Shooter</button>
+            </div>
+            <p class="game-status muted" id="status-game2">Ready to play — scores auto-verify on Game Over.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Today's Live Leaderboard -->
+    <section class="card leaderboard-card">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Today's Live Leaderboard</h2>
+          <p class="muted">Pro-rata HL estimates update in real time as scores are verified.</p>
+        </div>
+        <button class="btn btn-ghost" id="refreshLeaderboardBtn">Refresh</button>
+      </div>
+
+      <div class="table-wrap">
+        <table class="leaderboard-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Player</th>
+              <th>Web Score</th>
+              <th>Discord Score</th>
+              <th>Total Score</th>
+              <th>Est. HL Today</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboardBody">
+            <tr>
+              <td colspan="6" class="empty-cell">Loading live leaderboard...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- My Daily Reward History -->
+    <section class="card rewards-card" id="rewardHistoryCard">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">My Daily HL Reward History</h2>
+          <p class="muted">Every active player receives a daily pro-rata HL Token payout.</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="leaderboard-table">
+          <thead>
+            <tr>
+              <th>Season / Day</th>
+              <th>Web Score</th>
+              <th>Discord Score</th>
+              <th>Earned HL</th>
+            </tr>
+          </thead>
+          <tbody id="rewardHistoryBody">
+            <tr>
+              <td colspan="4" class="empty-cell">Sign in to view your daily HL payouts.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="gameModal" class="game-modal hidden">
+    <div class="game-modal-inner">
+      <div class="game-modal-bar">
+        <span class="section-title" id="gameModalTitle">Playing Game</span>
+        <button class="btn btn-ghost" id="closeGameModalBtn">Close Game</button>
+      </div>
+      <iframe id="gameFrame" class="game-frame" title="HL Arcade Game"></iframe>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

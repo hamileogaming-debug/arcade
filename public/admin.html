@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HL Arcade — Admin Tokenomics &amp; Emission Control</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">HL</span>
+        <div>
+          <h1 class="brand-title">HL ARCADE ADMIN</h1>
+          <p class="brand-sub">Dynamic Tokenomics &amp; Daily Emission Control</p>
+        </div>
+      </div>
+      <a href="/" class="btn btn-ghost">Back to Arcade</a>
+    </div>
+  </header>
+
+  <main class="container main-grid">
+    <section class="card">
+      <h2 class="section-title">Admin Authentication</h2>
+      <p class="muted" style="margin-bottom: 12px;">Enter your <code>ADMIN_SECRET</code> from <code>.env</code> to load and edit live Season settings.</p>
+      <div class="wallet-form">
+        <div class="wallet-input-row">
+          <input type="password" id="adminSecretInput" placeholder="Enter ADMIN_SECRET" autocomplete="off" />
+          <button type="button" class="btn btn-primary" id="loadConfigBtn">Load Config</button>
+        </div>
+      </div>
+      <p class="form-feedback" id="authFeedback"></p>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">Season &amp; Daily Pool Settings</h2>
+      <p class="muted" style="margin-bottom: 16px;">Adjust daily Web/Discord pools, total season days (e.g. 100, 365, 500), or supply anytime.</p>
+
+      <form id="configForm" class="admin-form-grid">
+        <div class="field">
+          <label class="label" for="dailyWebGamePool">DAILY WEB GAME POOL (HL)</label>
+          <input type="number" id="dailyWebGamePool" min="0" step="1" placeholder="7000" />
+        </div>
+        <div class="field">
+          <label class="label" for="dailyDiscordPool">DAILY DISCORD POOL (HL)</label>
+          <input type="number" id="dailyDiscordPool" min="0" step="1" placeholder="3000" />
+        </div>
+        <div class="field">
+          <label class="label" for="totalSeasonDays">TOTAL SEASON DAYS</label>
+          <input type="number" id="totalSeasonDays" min="1" step="1" placeholder="100" />
+        </div>
+        <div class="field">
+          <label class="label" for="totalSupply">TOTAL SEASON SUPPLY (HL)</label>
+          <input type="number" id="totalSupply" min="0" step="1" placeholder="1000000" />
+        </div>
+        <div class="field">
+          <label class="label" for="remainingSupply">REMAINING SUPPLY (HL)</label>
+          <input type="number" id="remainingSupply" min="0" step="0.0001" placeholder="1000000" />
+        </div>
+        <div class="field">
+          <label class="label" for="emissionChannelId">DISCORD EMISSION CHANNEL ID</label>
+          <input type="text" id="emissionChannelId" placeholder="123456789012345678" />
+        </div>
+      </form>
+
+      <div class="game-actions" style="margin-top: 18px;">
+        <button type="button" class="btn btn-primary" id="saveConfigBtn">Save Season Settings</button>
+        <button type="button" class="btn btn-secondary" id="runEmissionBtn">Trigger Daily Emission Now</button>
+      </div>
+      <p class="form-feedback" id="configFeedback"></p>
+      <pre id="emissionResult" class="code-preview hidden"></pre>
+    </section>
+  </main>
+
+  <script src="/admin.js"></script>
+</body>
+</html>

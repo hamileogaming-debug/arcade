@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090d10">
+  <meta name="description" content="Hamileo Game — Play original browser survival and arcade games instantly.">
+  <title>Hamileo Game</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./">
+        <span class="brand-badge">H</span>
+        <span class="brand-name">HAMILEO <b>GAME</b></span>
+      </a>
+      <span class="header-tag">Instant Browser Games</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Featured Game Spotlight -->
+    <section class="spotlight" aria-label="Featured game">
+      <div class="spot-art">
+        <!-- Realistic Viper & Jungle Scene SVG -->
+        <svg viewBox="0 0 560 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Realistic Snake Phobia artwork">
+          <defs>
+            <radialGradient id="bgMist" cx="55%" cy="45%" r="65%">
+              <stop offset="0%" stop-color="#173828"/>
+              <stop offset="55%" stop-color="#0b1815"/>
+              <stop offset="100%" stop-color="#060a0c"/>
+            </radialGradient>
+            <radialGradient id="frogGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ffcf3d" stop-opacity="0.45"/>
+              <stop offset="100%" stop-color="#ffcf3d" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="bodyShade" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#76e885"/>
+              <stop offset="38%" stop-color="#3ca34d"/>
+              <stop offset="78%" stop-color="#194d27"/>
+              <stop offset="100%" stop-color="#091f10"/>
+            </linearGradient>
+            <linearGradient id="bellyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#a8f5a2"/>
+              <stop offset="100%" stop-color="#387d44"/>
+            </linearGradient>
+            <radialGradient id="headGrad" cx="42%" cy="32%" r="65%">
+              <stop offset="0%" stop-color="#8cf295"/>
+              <stop offset="45%" stop-color="#389c4a"/>
+              <stop offset="85%" stop-color="#164522"/>
+              <stop offset="100%" stop-color="#0a2110"/>
+            </radialGradient>
+            <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#000000" flood-opacity="0.65"/>
+            </filter>
+            <pattern id="scales" width="16" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(18)">
+              <path d="M0 7 Q8 0 16 7 Q8 14 0 7 Z" fill="#0d2e17" fill-opacity="0.32" stroke="#9cffaa" stroke-opacity="0.14" stroke-width="0.7"/>
+            </pattern>
+          </defs>
+
+          <!-- Jungle backdrop -->
+          <rect width="560" height="360" fill="url(#bgMist)"/>
+          <!-- Subtle foliage silhouettes -->
+          <path d="M0 360 Q45 250 130 280 Q85 320 110 360 Z" fill="#08140f"/>
+          <path d="M560 360 Q500 220 410 265 Q460 315 445 360 Z" fill="#08140f"/>
+          <ellipse cx="260" cy="300" rx="220" ry="38" fill="#040808" opacity="0.75"/>
+
+          <!-- Mossy rocks -->
+          <ellipse cx="145" cy="275" rx="68" ry="26" fill="#182229"/>
+          <ellipse cx="140" cy="270" rx="58" ry="18" fill="#23313a"/>
+          <ellipse cx="420" cy="282" rx="52" ry="20" fill="#162026"/>
+
+          <!-- Golden Frog Prey in background -->
+          <circle cx="445" cy="115" r="52" fill="url(#frogGlow)"/>
+          <g transform="translate(445, 115) rotate(-15)">
+            <ellipse cx="0" cy="4" rx="16" ry="12" fill="#000" opacity="0.35"/>
+            <ellipse cx="-10" cy="8" rx="9" ry="4" transform="rotate(35 -10 8)" fill="#d49b00"/>
+            <ellipse cx="-10" cy="-8" rx="9" ry="4" transform="rotate(-35 -10 -8)" fill="#d49b00"/>
+            <ellipse cx="0" cy="0" rx="15" ry="11" fill="#ffcf3d" stroke="#7a5a00" stroke-width="1.5"/>
+            <circle cx="9" cy="-5" r="3.5" fill="#1a1200"/>
+            <circle cx="9" cy="5" r="3.5" fill="#1a1200"/>
+            <circle cx="10" cy="-5.5" r="1.2" fill="#ffe98a"/>
+            <circle cx="10" cy="4.5" r="1.2" fill="#ffe98a"/>
+          </g>
+
+          <!-- Realistic Coiled Snake Body (back coil) -->
+          <g filter="url(#softShadow)">
+            <path d="M 92 268 C 72 220, 130 165, 225 182 C 305 196, 355 268, 260 288 C 170 306, 108 245, 165 200 C 215 162, 290 155, 326 176"
+                  fill="none" stroke="#081a0d" stroke-width="46" stroke-linecap="round"/>
+            <path d="M 92 268 C 72 220, 130 165, 225 182 C 305 196, 355 268, 260 288 C 170 306, 108 245, 165 200 C 215 162, 290 155, 326 176"
+                  fill="none" stroke="url(#bodyShade)" stroke-width="38" stroke-linecap="round"/>
+            <path d="M 92 268 C 72 220, 130 165, 225 182 C 305 196, 355 268, 260 288 C 170 306, 108 245, 165 200 C 215 162, 290 155, 326 176"
+                  fill="none" stroke="url(#scales)" stroke-width="36" stroke-linecap="round"/>
+            <!-- Dorsal dark diamond markings & specular highlight -->
+            <path d="M 92 268 C 72 220, 130 165, 225 182 C 305 196, 355 268, 260 288 C 170 306, 108 245, 165 200 C 215 162, 290 155, 326 176"
+                  fill="none" stroke="#0f3319" stroke-width="14" stroke-dasharray="10 18" stroke-linecap="round" opacity="0.65"/>
+            <path d="M 94 263 C 76 216, 132 162, 225 178 C 302 191, 348 258, 258 281"
+                  fill="none" stroke="#b8ffbf" stroke-width="3.5" stroke-linecap="round" opacity="0.28"/>
+          </g>
+
+          <!-- Realistic Viper Head (3/4 angle facing prey) -->
+          <g transform="translate(335, 174) rotate(-22)" filter="url(#softShadow)">
+            <!-- Forked tongue -->
+            <path d="M 52 2 L 84 0 M 84 0 L 96 -7 M 84 0 L 95 7" stroke="#ff3b5c" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+            <!-- Jaw / Head silhouette -->
+            <path d="M -28 -18 C -10 -34, 24 -26, 52 -6 C 58 -2, 58 6, 52 10 C 24 28, -12 34, -28 18 C -36 8, -36 -8, -28 -18 Z"
+                  fill="url(#headGrad)" stroke="#081a0d" stroke-width="3"/>
+            <!-- Head scale texture -->
+            <path d="M -24 -14 C -8 -28, 22 -22, 46 -4 C 22 18, -8 24, -24 14 Z" fill="url(#scales)" opacity="0.75"/>
+            <!-- Brow ridge -->
+            <path d="M 2 -19 Q 22 -18 36 -8" fill="none" stroke="#a6ffb2" stroke-width="2" opacity="0.45" stroke-linecap="round"/>
+            <!-- Realistic Eye with vertical slit pupil & gloss -->
+            <ellipse cx="22" cy="-9" rx="7.5" ry="6.2" fill="#f5c831" stroke="#0b1f0e" stroke-width="1.6"/>
+            <ellipse cx="22.5" cy="-9" rx="2.1" ry="5.2" fill="#070a09"/>
+            <circle cx="24.5" cy="-11.5" r="1.7" fill="#ffffff" opacity="0.9"/>
+            <!-- Nostril -->
+            <circle cx="43" cy="-4" r="1.6" fill="#081a0d"/>
+            <!-- Subtle mouth line -->
+            <path d="M 10 14 Q 32 12 52 3" fill="none" stroke="#081a0d" stroke-width="2" opacity="0.7"/>
+          </g>
+
+          <!-- Venom mist particles -->
+          <circle cx="395" cy="146" r="2.5" fill="#3dffa0" opacity="0.65"/>
+          <circle cx="412" cy="136" r="1.8" fill="#3dffa0" opacity="0.45"/>
+          <circle cx="384" cy="134" r="1.5" fill="#7cf0ff" opacity="0.5"/>
+        </svg>
+      </div>
+
+      <div class="spot-info">
+        <div class="spot-badges">
+          <span class="badge live">● PLAYABLE NOW</span>
+          <span class="badge">SURVIVAL</span>
+        </div>
+        <h1>Snake <span>Phobia</span></h1>
+        <p class="spot-desc">
+          Slither through evolving biomes, spit venom at obstacles, dodge the diving Eagle and outsmart the Mongoose. Fill your Courage bar to awaken <strong>BRAVE</strong> mode!
+        </p>
+        <div class="feat-list">
+          <span>🌴 4 Evolving Biomes</span>
+          <span>🧪 Venom &amp; Boost</span>
+          <span>🦅 Eagle &amp; Mongoose</span>
+          <span>🔥 BRAVE Mode</span>
+        </div>
+        <div class="spot-actions">
+          <a class="btn-play" href="./snake-phobia/">▶ Play Snake Phobia</a>
+          <span class="save-hint">Local high-score saved</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- More Games Section -->
+    <section class="more-section">
+      <div class="sec-head">
+        <h2>More from Hamileo Game</h2>
+        <span class="sec-note">Playable &amp; upcoming</span>
+      </div>
+      <div class="upcoming-grid">
+        <a class="up-card playable" href="./space-shooter/" style="text-decoration:none;color:inherit;opacity:1;border-color:rgba(71,243,255,0.4)">
+          <div class="up-icon" style="border-color:rgba(71,243,255,0.4)">🚀</div>
+          <div>
+            <span class="up-tag" style="color:#47f3ff">● PLAYABLE NOW · ARCADE</span>
+            <h3>Space Shooter</h3>
+            <p>Blast alien waves, shatter asteroids, defeat bosses &amp; trigger EMP bombs.</p>
+          </div>
+        </a>
+        <div class="up-card">
+          <div class="up-icon">🔴</div>
+          <div>
+            <span class="up-tag">RETRO · SOON</span>
+            <h3>Bounce Classic</h3>
+            <p>Inspired by the classic Nokia ball game — leap over deadly spikes &amp; cross traps.</p>
+          </div>
+        </div>
+        <div class="up-card">
+          <div class="up-icon">🏎️</div>
+          <div>
+            <span class="up-tag">RACING · SOON</span>
+            <h3>Neon Drift</h3>
+            <p>High-speed endless cornering with one-tap drift physics.</p>
+          </div>
+        </div>
+        <div class="up-card">
+          <div class="up-icon">⚔️</div>
+          <div>
+            <span class="up-tag">TACTICS · SOON</span>
+            <h3>Shadow Grid</h3>
+            <p>Turn-based tile survival against encroaching void hunters.</p>
+          </div>
+        </div>
+        <div class="up-card">
+          <div class="up-icon">🧱</div>
+          <div>
+            <span class="up-tag">PUZZLE · SOON</span>
+            <h3>Timber Stack</h3>
+            <p>Precision timing tower builder with combo multipliers.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>Hamileo Game</span> · Play instantly in your browser.
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Discord #daily-emissions Preview</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #313338;
+      color: #dbdee1;
+      font-family: 'gg sans', 'Noto Sans', 'Inter', system-ui, sans-serif;
+      padding: 28px;
+      display: flex;
+      justify-content: center;
+    }
+    .discord-window {
+      width: 680px;
+      background: #313338;
+      border: 1px solid #1e1f22;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .channel-bar {
+      background: #2b2d31;
+      padding: 12px 18px;
+      border-bottom: 1px solid #1e1f22;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      color: #f2f3f5;
+      font-size: 15px;
+    }
+    .hash { color: #80848e; font-size: 18px; }
+    .message-row {
+      padding: 18px 20px;
+      display: flex;
+      gap: 16px;
+    }
+    .bot-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #22d3ee, #a78bfa);
+      color: #05070c;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-size: 15px;
+    }
+    .msg-content {
+      flex: 1;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+    .msg-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .bot-name {
+      color: #f2f3f5;
+      font-weight: 600;
+      font-size: 15px;
+    }
+    .bot-tag {
+      background: #5865f2;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 4px;
+      letter-spacing: 0.04em;
+    }
+    .timestamp {
+      color: #949ba4;
+      font-size: 12px;
+      margin-left: 4px;
+    }
+    .mention {
+      background: rgba(88, 101, 242, 0.3);
+      color: #c9cdfb;
+      padding: 0 3px;
+      border-radius: 3px;
+      font-weight: 500;
+    }
+    .divider {
+      color: #b5bac1;
+      font-family: monospace;
+      letter-spacing: -0.5px;
+    }
+    strong { color: #ffffff; }
+    em { color: #dbdee1; }
+  </style>
+</head>
+<body>
+  <div class="discord-window">
+    <div class="channel-bar">
+      <span class="hash">#</span>
+      <span>daily-emissions</span>
+    </div>
+    <div class="message-row">
+      <div class="bot-avatar">HL</div>
+      <div class="msg-content">
+        <div class="msg-header">
+          <span class="bot-name">HL Arcade Bot</span>
+          <span class="bot-tag">APP</span>
+          <span class="timestamp">Today at 08:00 AM (02:00 UTC)</span>
+        </div>
+        <div><strong>SEASON 1: DAY 14</strong></div>
+        <div>🏆 <strong>December 14, 2026 at 02:00 GMT</strong> 🏆</div>
+        <div><em>86 days left in the season!</em></div>
+        <div class="divider">====================================</div>
+        <div><strong>Total Emission: 10,000 HL!</strong></div>
+        <div><strong>Total Discord Game Allocation: 3,000 HL</strong></div>
+        <div><strong>Total Web Game Allocation: 7,000 HL</strong></div>
+        <div><strong>Remaining Supply: 860,000 HL</strong></div>
+        <div class="divider">====================================</div>
+        <div><strong>Top Gamers Today:</strong></div>
+        <div><span class="mention">@CyberNova</span> earned <strong>4,160.9532 HL!</strong></div>
+        <div><span class="mention">@HL_Champion</span> earned <strong>2,749.1639 HL!</strong></div>
+        <div><span class="mention">@PixelVanguard</span> earned <strong>1,895.9030 HL!</strong></div>
+        <div><span class="mention">@ArcadeKnight</span> earned <strong>1,193.9799 HL!</strong></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
