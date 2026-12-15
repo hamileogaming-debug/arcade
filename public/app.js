@@ -11,6 +11,11 @@ const activeSessions = {
 
 let currentUser = null;
 let nextEmissionIso = null;
+let selectedGameLeaderboard = 'game1';
+const GAME_NAMES = {
+  game1: 'Snake Phobia',
+  game2: 'Space Shooter',
+};
 
 function showToast(message) {
   const toast = document.getElementById('toast');
@@ -107,7 +112,7 @@ async function loadProfile() {
 
   if (!data.authenticated || !data.user) {
     currentUser = null;
-    let providers = { discord: true, google: false };
+    let providers = { discord: true, google: false, emailOtp: false };
     try {
       const pRes = await fetch('/api/auth/providers');
       if (pRes.ok) providers = await pRes.json();
@@ -116,8 +121,15 @@ async function loadProfile() {
     }
     authSection.innerHTML = `
       ${providers.google ? '<a href="/auth/google" class="btn btn-google">Login with Gmail</a>' : ''}
+      ${providers.emailOtp ? '<button type="button" class="btn btn-google" id="openEmailOtpBtn">Login with Email</button>' : ''}
       <a href="/auth/discord" class="btn btn-discord">Login with Discord</a>
     `;
+    const otpBtn = document.getElementById('openEmailOtpBtn');
+    if (otpBtn) {
+      otpBtn.addEventListener('click', () => {
+        document.getElementById('emailOtpModal').classList.remove('hidden');
+      });
+    }
     avatarEl.classList.add('hidden');
     linkDiscordBtn.classList.add('hidden');
     userNameEl.textContent = 'Connect Gmail or Discord to Play';
@@ -255,6 +267,53 @@ async function loadLeaderboard() {
     .join('');
 }
 
+async function loadGameLeaderboard(gameId = selectedGameLeaderboard) {
+  selectedGameLeaderboard = gameId;
+  document.querySelectorAll('.game-tab-btn').forEach((btn) => {
+    const active = btn.dataset.gameId === gameId;
+    btn.className = `btn ${active ? 'btn-primary' : 'btn-ghost'} btn-sm game-tab-btn`;
+  });
+
+  const tbody = document.getElementById('gameLeaderboardBody');
+  if (!tbody) return;
+
+  try {
+    const res = await fetch(`/api/leaderboard/game/${encodeURIComponent(gameId)}`);
+    const data = await res.json();
+    if (!data.leaderboard || data.leaderboard.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" class="empty-cell">No verified scores for ${GAME_NAMES[gameId] || gameId} yet.</td></tr>`;
+      return [];
+    }
+
+    tbody.innerHTML = data.leaderboard
+      .map(
+        (row, idx) => `
+        <tr>
+          <td class="mono-value">#${idx + 1}</td>
+          <td>
+            <div class="player-cell">
+              ${
+                row.avatar
+                  ? `<img src="${escapeHtml(row.avatar)}" class="mini-avatar" alt="" />`
+                  : `<span class="mini-avatar avatar-fallback">${escapeHtml((row.username || 'P').trim().charAt(0).toUpperCase())}</span>`
+              }
+              <span>${escapeHtml(row.username)}</span>
+            </div>
+          </td>
+          <td class="mono-value accent-cyan">${Number(row.bestScore).toLocaleString()}</td>
+          <td class="mono-value">${Number(row.totalScore).toLocaleString()}</td>
+          <td class="mono-value">${Number(row.plays).toLocaleString()}</td>
+        </tr>
+      `
+      )
+      .join('');
+    return data.leaderboard;
+  } catch {
+    tbody.innerHTML = '<tr><td colspan="5" class="empty-cell">Failed to load game leaderboard.</td></tr>';
+    return [];
+  }
+}
+
 function updateCountdown() {
   if (!nextEmissionIso) return;
   const diff = Math.max(0, new Date(nextEmissionIso).getTime() - Date.now());
@@ -305,20 +364,83 @@ function bindEvents() {
   document.querySelectorAll('.play-game-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       if (!currentUser) {
-        showToast('Please log in with Gmail or Discord first to earn HL!');
+        showToast('Please log in first to play and earn HL!');
         return;
       }
       const gameTitle = btn.dataset.gameTitle;
       const gameUrl = btn.dataset.gameUrl;
+      document.getElementById('gameScoreBanner').classList.add('hidden');
+      document.getElementById('gameModalLeaderboardWrap').classList.add('hidden');
       document.getElementById('gameModalTitle').textContent = gameTitle;
       document.getElementById('gameFrame').src = gameUrl;
       document.getElementById('gameModal').classList.remove('hidden');
     });
   });
 
-  document.getElementById('closeGameModalBtn').addEventListener('click', () => {
+  const closeGameModal = () => {
     document.getElementById('gameModal').classList.add('hidden');
     document.getElementById('gameFrame').src = 'about:blank';
+  };
+  document.getElementById('closeGameModalBtn').addEventListener('click', closeGameModal);
+  document.getElementById('playAgainCloseBtn').addEventListener('click', closeGameModal);
+
+  document.querySelectorAll('.game-tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => loadGameLeaderboard(btn.dataset.gameId));
+  });
+
+  // Email OTP Modal Events
+  document.getElementById('closeOtpModalBtn').addEventListener('click', () => {
+    document.getElementById('emailOtpModal').classList.add('hidden');
+  });
+
+  document.getElementById('sendOtpBtn').addEventListener('click', async () => {
+    const email = document.getElementById('otpEmailInput').value.trim();
+    const feedback = document.getElementById('otpFeedback');
+    feedback.textContent = '';
+    try {
+      const res = await fetch('/auth/email/send-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        feedback.textContent = data.error || 'Failed to send code.';
+        feedback.className = 'form-feedback err';
+        return;
+      }
+      document.getElementById('otpVerifyRow').classList.remove('hidden');
+      feedback.textContent = '6-digit code sent! Check your Gmail inbox.';
+      feedback.className = 'form-feedback ok';
+    } catch (err) {
+      feedback.textContent = err.message;
+      feedback.className = 'form-feedback err';
+    }
+  });
+
+  document.getElementById('verifyOtpBtn').addEventListener('click', async () => {
+    const email = document.getElementById('otpEmailInput').value.trim();
+    const otp = document.getElementById('otpCodeInput').value.trim();
+    const feedback = document.getElementById('otpFeedback');
+    try {
+      const res = await fetch('/auth/email/verify-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ email, otp }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        feedback.textContent = data.error || 'Invalid code.';
+        feedback.className = 'form-feedback err';
+        return;
+      }
+      window.location.reload();
+    } catch (err) {
+      feedback.textContent = err.message;
+      feedback.className = 'form-feedback err';
+    }
   });
 
   window.addEventListener('message', async (event) => {
@@ -328,6 +450,8 @@ function bindEvents() {
 
     const statusEl = document.getElementById(`status-${msg.gameId}`);
     if (msg.type === 'HL_GAME_START') {
+      document.getElementById('gameScoreBanner').classList.add('hidden');
+      document.getElementById('gameModalLeaderboardWrap').classList.add('hidden');
       try {
         const session = await startGameSession(msg.gameId);
         if (statusEl) statusEl.textContent = `Playing (${session.sessionId.slice(0, 8)}...)`;
@@ -337,8 +461,28 @@ function bindEvents() {
     } else if (msg.type === 'HL_GAME_OVER') {
       try {
         const result = await submitGameScore(msg.gameId, msg.score);
-        if (statusEl) statusEl.textContent = `Verified +${result.verifiedScore} pts! Today's Web Score: ${result.todayWebScore}`;
-        showToast(`+${result.verifiedScore} pts verified for ${msg.gameId}!`);
+        if (statusEl) statusEl.textContent = `Score Submitted! +${result.verifiedScore} pts (Today: ${result.todayWebScore})`;
+        showToast(`Score Submitted! +${result.verifiedScore} pts`);
+
+        // Show "Score Submitted" banner + this game's leaderboard inside the modal
+        const banner = document.getElementById('gameScoreBanner');
+        const bannerText = document.getElementById('gameScoreBannerText');
+        bannerText.textContent = ` +${result.verifiedScore} pts added to ${GAME_NAMES[msg.gameId] || msg.gameId}.`;
+        banner.classList.remove('hidden');
+
+        const lbRows = await loadGameLeaderboard(msg.gameId);
+        const lbWrap = document.getElementById('gameModalLeaderboardWrap');
+        const lbTitle = document.getElementById('gameModalLbTitle');
+        const lbList = document.getElementById('gameModalLbList');
+        lbTitle.textContent = `${(GAME_NAMES[msg.gameId] || msg.gameId).toUpperCase()} TOP SCORES`;
+        lbList.innerHTML = (lbRows || [])
+          .slice(0, 6)
+          .map(
+            (r, i) =>
+              `<div class="modal-lb-item"><span>#${i + 1} ${escapeHtml(r.username)}</span><strong class="accent-cyan">${Number(r.bestScore).toLocaleString()}</strong></div>`
+          )
+          .join('');
+        lbWrap.classList.remove('hidden');
       } catch (err) {
         if (statusEl) statusEl.textContent = err.message;
         showToast(err.message);
@@ -351,7 +495,7 @@ function bindEvents() {
 
 async function init() {
   bindEvents();
-  await Promise.all([loadProfile(), loadSeason(), loadLeaderboard()]);
+  await Promise.all([loadProfile(), loadSeason(), loadLeaderboard(), loadGameLeaderboard('game1')]);
   updateCountdown();
   setInterval(updateCountdown, 1000);
   setInterval(loadLeaderboard, 30000);

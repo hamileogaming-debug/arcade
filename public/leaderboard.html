@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Player Leaderboard — HL Arcade</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <a href="/" class="brand-badge" style="text-decoration:none;">HL</a>
+        <div>
+          <h1 class="brand-title">HL ARCADE</h1>
+          <p class="brand-sub">Play. Compete. Earn HL Token.</p>
+        </div>
+      </div>
+
+      <nav class="main-nav">
+        <a href="/" class="nav-link">Games</a>
+        <a href="/emission.html" class="nav-link">Daily Emission</a>
+        <a href="/profile.html" class="nav-link">Profile</a>
+        <a href="/leaderboard.html" class="nav-link active">Leaderboard</a>
+        <a href="/node.html" class="nav-link">Node</a>
+      </nav>
+
+      <div id="authSection" class="auth-section"></div>
+    </div>
+  </header>
+
+  <main class="container main-grid">
+    <section class="card leaderboard-card">
+      <div class="section-head">
+        <div>
+          <span class="label accent-cyan">GLOBAL RANKINGS</span>
+          <h2 class="section-title">Player Leaderboard</h2>
+          <p class="muted">Top HL Arcade earners with bound EVM addresses and total HL Coins.</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="refreshPlayersBtn">Refresh</button>
+      </div>
+
+      <div class="table-wrap">
+        <table class="leaderboard-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Player Name</th>
+              <th>Wallet Address</th>
+              <th>Today Points</th>
+              <th style="text-align:right;">Total HL Coin</th>
+            </tr>
+          </thead>
+          <tbody id="playersLbBody">
+            <tr>
+              <td colspan="5" class="empty-cell">Loading player leaderboard...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/shared.js"></script>
+  <script src="/leaderboard.js"></script>
+</body>
+</html>

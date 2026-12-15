@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Play Game — HL Arcade</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <a href="/" class="brand-badge" style="text-decoration:none;">HL</a>
+        <div>
+          <h1 class="brand-title">HL ARCADE</h1>
+          <p class="brand-sub">Play. Compete. Earn HL Token.</p>
+        </div>
+      </div>
+      <div id="authSection" class="auth-section"></div>
+    </div>
+  </header>
+
+  <main class="container main-grid">
+    <!-- Breadcrumb & Title Row -->
+    <section class="play-header-row">
+      <div>
+        <a href="/" class="back-link">← ALL GAMES</a>
+        <div class="eyebrow-line">
+          <span class="pill" id="gameGenreBadge">ARCADE · HL WEB POOL</span>
+        </div>
+        <h2 class="play-title" id="playGameTitle">SNAKE PHOBIA</h2>
+      </div>
+      <div class="play-stats-box">
+        <div class="play-stat-cell">
+          <span class="label">PLAYS</span>
+          <span class="mono-value" id="statPlays">0</span>
+        </div>
+        <div class="play-stat-cell">
+          <span class="label">DAILY BEST</span>
+          <span class="mono-value accent-cyan" id="statDailyBest">0</span>
+        </div>
+        <div class="play-stat-cell">
+          <span class="label">YOUR BEST (ALL-TIME)</span>
+          <span class="mono-value accent-violet" id="statYourBest">—</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Single-Column Game Stage (no inner scroll) -->
+    <section class="card stage-card">
+      <div class="stage-wrap" id="stageWrap">
+        <iframe id="gameStageFrame" class="stage-iframe" scrolling="no" title="HL Arcade Game"></iframe>
+      </div>
+      <div class="play-controls-bar">
+        <div class="play-status-pill" id="playStatusText">READY TO PLAY — SIGN IN TO EARN HL</div>
+        <div class="play-controls-actions">
+          <button type="button" class="btn btn-ghost btn-sm" id="fullscreenBtn">FULLSCREEN ↗</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Full-Width Daily Leaderboard Directly Below the Game -->
+    <section class="card leaderboard-card" id="daily-leaderboard">
+      <div class="section-head">
+        <div>
+          <span class="label accent-cyan">DAILY LEADERBOARD</span>
+          <h2 class="section-title" id="lbGameHeading">SNAKE PHOBIA</h2>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="refreshGameLbBtn">Refresh</button>
+      </div>
+
+      <div class="table-wrap">
+        <table class="leaderboard-table">
+          <thead>
+            <tr>
+              <th>RANK</th>
+              <th>PLAYER</th>
+              <th>PLAYS</th>
+              <th style="text-align:right;">SCORE</th>
+            </tr>
+          </thead>
+          <tbody id="dailyGameLbBody">
+            <tr>
+              <td colspan="4" class="empty-cell">Loading daily leaderboard...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="board-pagination" id="lbPagination">
+        <button type="button" class="btn btn-ghost btn-sm" id="prevPageBtn" disabled>Previous</button>
+        <span class="muted" id="pageIndicator">Page 1 of 1</span>
+        <button type="button" class="btn btn-ghost btn-sm" id="nextPageBtn" disabled>Next</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/play.js"></script>
+</body>
+</html>

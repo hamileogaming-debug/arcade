@@ -1,0 +1,3 @@
+'use strict';
+
+HLShared.initAuthHeader();

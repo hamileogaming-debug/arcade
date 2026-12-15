@@ -34,6 +34,27 @@ async function loadConfig() {
     document.getElementById('remainingSupply').value = data.remainingSupply ?? 1000000;
     document.getElementById('emissionChannelId').value = data.emissionChannelId || '';
 
+    const lastBox = document.getElementById('lastEmissionBox');
+    if (data.lastEmission && data.lastEmission.settledAt) {
+      const le = data.lastEmission;
+      lastBox.textContent = JSON.stringify(
+        {
+          season: le.season,
+          day: le.day,
+          settledAt: le.settledAt,
+          totalEmission: le.totalEmission,
+          discordPosted: le.posted,
+          via: le.via,
+          reason: le.reason,
+          channelId: le.channelId,
+        },
+        null,
+        2
+      );
+    } else {
+      lastBox.textContent = 'No daily emission has been settled yet.';
+    }
+
     setFeedback('authFeedback', `Loaded Season ${data.seasonNumber} (Day ${data.currentDay}/${data.totalSeasonDays}).`, true);
   } catch (err) {
     setFeedback('authFeedback', err.message, false);

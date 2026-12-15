@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily HL Emission — HL Arcade</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <a href="/" class="brand-badge" style="text-decoration:none;">HL</a>
+        <div>
+          <h1 class="brand-title">HL ARCADE</h1>
+          <p class="brand-sub">Play. Compete. Earn HL Token.</p>
+        </div>
+      </div>
+
+      <nav class="main-nav">
+        <a href="/" class="nav-link">Games</a>
+        <a href="/emission.html" class="nav-link active">Daily Emission</a>
+        <a href="/profile.html" class="nav-link">Profile</a>
+        <a href="/leaderboard.html" class="nav-link">Leaderboard</a>
+        <a href="/node.html" class="nav-link">Node</a>
+      </nav>
+
+      <div id="authSection" class="auth-section"></div>
+    </div>
+  </header>
+
+  <main class="container main-grid">
+    <section class="card season-card">
+      <div class="season-header">
+        <div>
+          <span class="pill" id="seasonBadge">SEASON 1 · DAY 1 / 30</span>
+          <h2 class="section-title">Daily HL Emission</h2>
+        </div>
+        <div class="countdown-box">
+          <span class="label">NEXT EMISSION IN</span>
+          <span class="mono-value accent-cyan" id="emissionCountdown">--:--:--</span>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <span class="label">DAYS LEFT</span>
+          <span class="stat-value" id="daysLeft">--</span>
+        </div>
+        <div class="stat-box">
+          <span class="label">DAILY WEB POOL</span>
+          <span class="stat-value accent-cyan" id="dailyWebPool">21,000 HL</span>
+        </div>
+        <div class="stat-box">
+          <span class="label">DAILY DISCORD POOL</span>
+          <span class="stat-value accent-violet" id="dailyDiscordPool">9,000 HL</span>
+        </div>
+        <div class="stat-box">
+          <span class="label">REMAINING SUPPLY</span>
+          <span class="stat-value" id="remainingSupply">1,000,000 HL</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card leaderboard-card">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Today's Live Emission Pool</h2>
+          <p class="muted">Pro-rata HL estimates update in real time as scores are verified.</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="refreshEmissionLbBtn">Refresh</button>
+      </div>
+
+      <div class="table-wrap">
+        <table class="leaderboard-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Player</th>
+              <th>Web Score</th>
+              <th>Discord Score</th>
+              <th>Total Score</th>
+              <th>Est. HL Today</th>
+            </tr>
+          </thead>
+          <tbody id="emissionLbBody">
+            <tr>
+              <td colspan="6" class="empty-cell">Loading live emission pool...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/shared.js"></script>
+  <script src="/emission.js"></script>
+</body>
+</html>

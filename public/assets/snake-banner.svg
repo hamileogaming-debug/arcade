@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#041b15"/>
+      <stop offset="55%" stop-color="#09292b"/>
+      <stop offset="100%" stop-color="#0d1326"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="62%" cy="48%" r="46%">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.35"/>
+      <stop offset="60%" stop-color="#22d3ee" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#041b15" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="snakeBody" x1="120" y1="260" x2="620" y2="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="50%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="360" fill="url(#bg)"/>
+  <rect width="800" height="360" fill="url(#glow)"/>
+  <!-- Subtle jungle temple pillars -->
+  <rect x="40" y="0" width="28" height="360" fill="#06221b" opacity="0.6"/>
+  <rect x="732" y="0" width="28" height="360" fill="#06221b" opacity="0.6"/>
+  <!-- Glowing grid -->
+  <path d="M0 300 H800 M0 330 H800 M100 270 L60 360 M250 270 L230 360 M400 270 L400 360 M550 270 L570 360 M700 270 L740 360" stroke="#34d399" stroke-opacity="0.14" stroke-width="1.5"/>
+  <!-- Coiled Cyber Snake -->
+  <path d="M90 270 C150 270, 170 185, 250 190 C330 195, 320 275, 410 265 C500 255, 470 140, 560 135 C615 132, 645 155, 655 180" stroke="url(#snakeBody)" stroke-width="34" stroke-linecap="round" fill="none"/>
+  <path d="M90 270 C150 270, 170 185, 250 190 C330 195, 320 275, 410 265 C500 255, 470 140, 560 135 C615 132, 645 155, 655 180" stroke="#a7f3d0" stroke-width="8" stroke-linecap="round" stroke-dasharray="14 22" fill="none" opacity="0.65"/>
+  <!-- Snake Head -->
+  <path d="M625 162 C660 142, 705 152, 718 176 C704 198, 660 206, 628 192 Z" fill="#10b981" stroke="#6ee7b7" stroke-width="2.5"/>
+  <circle cx="678" cy="170" r="6" fill="#fef08a"/>
+  <circle cx="680" cy="170" r="2.5" fill="#0f172a"/>
+  <!-- Forked Tongue -->
+  <path d="M716 178 L748 178 L760 170 M748 178 L760 186" stroke="#fb7185" stroke-width="3" stroke-linecap="round"/>
+  <!-- Golden Prey Orb -->
+  <circle cx="485" cy="96" r="14" fill="#fbbf24" opacity="0.25"/>
+  <circle cx="485" cy="96" r="7" fill="#fde047"/>
+</svg>

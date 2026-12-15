@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Profile — HL Arcade</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <a href="/" class="brand-badge" style="text-decoration:none;">HL</a>
+        <div>
+          <h1 class="brand-title">HL ARCADE</h1>
+          <p class="brand-sub">Play. Compete. Earn HL Token.</p>
+        </div>
+      </div>
+
+      <nav class="main-nav">
+        <a href="/" class="nav-link">Games</a>
+        <a href="/emission.html" class="nav-link">Daily Emission</a>
+        <a href="/profile.html" class="nav-link active">Profile</a>
+        <a href="/leaderboard.html" class="nav-link">Leaderboard</a>
+        <a href="/node.html" class="nav-link">Node</a>
+      </nav>
+
+      <div id="authSection" class="auth-section"></div>
+    </div>
+  </header>
+
+  <main class="container main-grid">
+    <section class="card profile-card">
+      <div class="profile-header">
+        <div class="profile-identity">
+          <img id="userAvatar" class="avatar hidden" alt="Player Avatar" />
+          <div>
+            <h2 class="section-title" id="userName">Sign In Required</h2>
+            <p class="muted" id="userSubtitle">Log in with Discord or Email to view your HL Token balance and game scores.</p>
+            <a href="/auth/discord?link=1" id="linkDiscordBtn" class="btn btn-discord btn-sm hidden">Link Discord for @Mentions</a>
+          </div>
+        </div>
+        <div class="balance-pill">
+          <span class="label">TOTAL HL BALANCE</span>
+          <span class="balance-value" id="userBalance">0.0000 HL</span>
+        </div>
+      </div>
+
+      <div class="stats-grid" style="margin-bottom: 20px;">
+        <div class="stat-box">
+          <span class="label">TOTAL EARNED HL</span>
+          <span class="stat-value accent-cyan" id="totalEarnedHL">0.0000 HL</span>
+        </div>
+        <div class="stat-box">
+          <span class="label">TODAY WEB SCORE</span>
+          <span class="stat-value" id="todayWebScore">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="label">TODAY DISCORD SCORE</span>
+          <span class="stat-value accent-violet" id="todayDiscordScore">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="label">TODAY TOP GAME</span>
+          <span class="stat-value" id="todayTopGame">—</span>
+        </div>
+      </div>
+
+      <form id="walletForm" class="wallet-form">
+        <label for="walletInput" class="label">EVM WALLET ADDRESS (FOR HL TOKEN CLAIMS)</label>
+        <div class="wallet-input-row">
+          <input
+            type="text"
+            id="walletInput"
+            placeholder="0x0000000000000000000000000000000000000000"
+            maxlength="42"
+            autocomplete="off"
+          />
+          <button type="submit" class="btn btn-primary" id="saveWalletBtn">Save Wallet</button>
+        </div>
+        <p class="form-feedback" id="walletFeedback"></p>
+      </form>
+    </section>
+
+    <!-- Per-Game Score Breakdown -->
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">My Game Scores</h2>
+          <p class="muted">Scores earned today and all-time bests per game.</p>
+        </div>
+        <a href="/leaderboard.html" class="btn btn-secondary btn-sm">Global Player Leaderboard →</a>
+      </div>
+
+      <div class="games-grid">
+        <div class="stat-box">
+          <span class="label">SNAKE PHOBIA</span>
+          <div style="margin-top: 8px; display: flex; justify-content: space-between;">
+            <span class="muted">Today Score:</span>
+            <strong class="mono-value accent-cyan" id="g1Today">0</strong>
+          </div>
+          <div style="margin-top: 4px; display: flex; justify-content: space-between;">
+            <span class="muted">All-Time Best:</span>
+            <strong class="mono-value" id="g1Best">0</strong>
+          </div>
+          <div style="margin-top: 4px; display: flex; justify-content: space-between;">
+            <span class="muted">Total Plays:</span>
+            <strong class="mono-value" id="g1Plays">0</strong>
+          </div>
+        </div>
+
+        <div class="stat-box">
+          <span class="label">SPACE SHOOTER</span>
+          <div style="margin-top: 8px; display: flex; justify-content: space-between;">
+            <span class="muted">Today Score:</span>
+            <strong class="mono-value accent-cyan" id="g2Today">0</strong>
+          </div>
+          <div style="margin-top: 4px; display: flex; justify-content: space-between;">
+            <span class="muted">All-Time Best:</span>
+            <strong class="mono-value" id="g2Best">0</strong>
+          </div>
+          <div style="margin-top: 4px; display: flex; justify-content: space-between;">
+            <span class="muted">Total Plays:</span>
+            <strong class="mono-value" id="g2Plays">0</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Daily HL Reward History -->
+    <section class="card leaderboard-card">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">My Daily HL Reward History</h2>
+          <p class="muted">Daily HL Token payouts credited to your account.</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="leaderboard-table">
+          <thead>
+            <tr>
+              <th>Season / Day</th>
+              <th>Web Score</th>
+              <th>Discord Score</th>
+              <th>Earned HL</th>
+            </tr>
+          </thead>
+          <tbody id="rewardHistoryBody">
+            <tr>
+              <td colspan="4" class="empty-cell">Sign in to view your daily HL payouts.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/shared.js"></script>
+  <script src="/profile.js"></script>
+</body>
+</html>

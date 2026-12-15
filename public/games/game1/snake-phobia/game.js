@@ -1092,6 +1092,16 @@ function bindInput() {
   document.addEventListener('fullscreenchange', onFsChange);
   document.addEventListener('webkitfullscreenchange', onFsChange);
   $('#btnNewGame').addEventListener('click', () => { sfx('click'); newGame(); });
+  const btnHowTo = $('#btnHowTo');
+  const howtoCard = $('#howtoCard');
+  if (btnHowTo && howtoCard) {
+    btnHowTo.addEventListener('click', () => {
+      howtoCard.hidden = !howtoCard.hidden;
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'HL_RESIZE', height: document.documentElement.scrollHeight }, window.location.origin);
+      }
+    });
+  }
   $('#btnAgain').addEventListener('click', () => { sfx('click'); newGame(); });
   $('#btnStart').addEventListener('click', () => { if (state === 'ready' && G) { sfx('click'); steer(G.dir); } });
 }
