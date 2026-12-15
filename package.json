@@ -10,6 +10,7 @@
     "test": "node --test tests/emission.test.js"
   },
   "dependencies": {
+    "connect-mongo": "^6.0.0",
     "cors": "^2.8.5",
     "discord.js": "^14.18.0",
     "dotenv": "^16.4.7",

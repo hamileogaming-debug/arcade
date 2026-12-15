@@ -6,6 +6,7 @@ const path = require('path');
 const crypto = require('crypto');
 const express = require('express');
 const session = require('express-session');
+const MongoStore = require('connect-mongo');
 const helmet = require('helmet');
 const cors = require('cors');
 const rateLimit = require('express-rate-limit');
@@ -60,19 +61,27 @@ app.use(
 );
 app.use(express.json({ limit: '64kb' }));
 
-app.use(
-  session({
-    secret: process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex'),
-    resave: false,
-    saveUninitialized: false,
-    cookie: {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-    },
-  })
-);
+const sessionConfig = {
+  secret: process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex'),
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+  },
+};
+
+if (process.env.MONGODB_URI) {
+  sessionConfig.store = MongoStore.create({
+    mongoUrl: process.env.MONGODB_URI,
+    collectionName: 'sessions',
+    ttl: 7 * 24 * 60 * 60,
+  });
+}
+
+app.use(session(sessionConfig));
 
 const gameLimiter = rateLimit({
   windowMs: 60 * 1000,
@@ -84,6 +93,10 @@ const gameLimiter = rateLimit({
 
 // Serve static frontend (including /games/game1 and /games/game2)
 app.use(express.static(path.join(__dirname, 'public')));
+
+app.get('/admin', (_req, res) => {
+  return res.sendFile(path.join(__dirname, 'public', 'admin.html'));
+});
 
 // ─── Auth Helpers ─────────────────────────────────────────────────────────────
 
@@ -342,6 +355,113 @@ app.post('/auth/logout', (req, res) => {
   });
 });
 
+// ─── Resend Email OTP Login (No Google Cloud Console required) ────────────────
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+app.post('/auth/email/send-otp', gameLimiter, async (req, res) => {
+  try {
+    const apiKey = process.env.RESEND_API_KEY;
+    if (!apiKey) {
+      return res.status(503).json({ error: 'Email OTP login is not configured (RESEND_API_KEY missing).' });
+    }
+
+    const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    if (!EMAIL_REGEX.test(email)) {
+      return res.status(400).json({ error: 'Please enter a valid email address.' });
+    }
+
+    const otp = String(crypto.randomInt(100000, 1000000));
+    const otpHash = crypto.createHash('sha256').update(`${email}:${otp}`).digest('hex');
+
+    req.session.emailOtp = {
+      email,
+      otpHash,
+      expiresAt: Date.now() + 10 * 60 * 1000,
+      attempts: 0,
+    };
+
+    const from = process.env.EMAIL_FROM || 'HL Arcade <onboarding@resend.dev>';
+    const mailRes = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from,
+        to: [email],
+        subject: 'Your HL Arcade Login Code',
+        html: `<div style="font-family:sans-serif;padding:20px;background:#0b0f19;color:#f1f5f9;border-radius:10px;">
+          <h2 style="color:#22d3ee;margin-top:0;">HL Arcade Verification Code</h2>
+          <p>Use the 6-digit code below to sign in to HL Arcade:</p>
+          <div style="font-size:28px;font-weight:700;letter-spacing:6px;margin:16px 0;color:#fff;">${otp}</div>
+          <p style="color:#94a3b8;font-size:13px;">This code expires in 10 minutes.</p>
+        </div>`,
+      }),
+    });
+
+    if (!mailRes.ok) {
+      const errText = await mailRes.text();
+      console.error('[Email OTP] Resend API error:', mailRes.status, errText);
+      return res.status(502).json({ error: 'Failed to send verification email. Please try again.' });
+    }
+
+    return res.json({ ok: true, message: 'Verification code sent to your email.' });
+  } catch (err) {
+    console.error('[Email OTP send] Error:', err);
+    return res.status(500).json({ error: 'Failed to send verification code.' });
+  }
+});
+
+app.post('/auth/email/verify-otp', gameLimiter, async (req, res) => {
+  try {
+    const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    const otp = typeof req.body?.otp === 'string' ? req.body.otp.trim() : '';
+    const pending = req.session?.emailOtp;
+
+    if (!pending || pending.email !== email) {
+      return res.status(400).json({ error: 'No active verification code for this email. Request a new code.' });
+    }
+    if (Date.now() > pending.expiresAt) {
+      delete req.session.emailOtp;
+      return res.status(400).json({ error: 'Verification code expired. Please request a new one.' });
+    }
+    if (pending.attempts >= 5) {
+      delete req.session.emailOtp;
+      return res.status(429).json({ error: 'Too many invalid attempts. Please request a new code.' });
+    }
+
+    const expectedHash = crypto.createHash('sha256').update(`${email}:${otp}`).digest('hex');
+    if (expectedHash !== pending.otpHash) {
+      pending.attempts += 1;
+      return res.status(400).json({ error: 'Invalid verification code.' });
+    }
+
+    delete req.session.emailOtp;
+
+    const baseName = email.split('@')[0] || 'Player';
+    let user = await User.findOne({ email });
+    if (!user) {
+      user = await User.create({
+        email,
+        username: baseName,
+        hlBalance: 0,
+        totalEarnedHL: 0,
+        todayWebScore: 0,
+        todayDiscordScore: 0,
+      });
+    }
+
+    req.session.userId = String(user._id);
+    req.session.discordId = user.discordId || null;
+    return res.json({ ok: true });
+  } catch (err) {
+    console.error('[Email OTP verify] Error:', err);
+    return res.status(500).json({ error: 'Failed to verify code.' });
+  }
+});
+
 // ─── User Profile, Reward History & Wallet Binding ────────────────────────────
 
 app.get('/api/me', async (req, res) => {
@@ -387,6 +507,51 @@ app.get('/api/my-rewards', requireAuth, async (req, res) => {
   } catch (err) {
     console.error('[API /api/my-rewards] Error:', err);
     return res.status(500).json({ error: 'Failed to fetch reward history.' });
+  }
+});
+
+app.get('/api/me/game-stats', requireAuth, async (req, res) => {
+  try {
+    const config = await ensureSeasonConfig();
+    const lastLog = await DailyEmissionLog.findOne({ season: config.seasonNumber })
+      .sort({ day: -1 })
+      .select('date')
+      .lean();
+    const dayStart = lastLog?.date ? new Date(lastLog.date) : new Date(new Date().setUTCHours(0, 0, 0, 0));
+
+    const userObjectId = new mongoose.Types.ObjectId(req.session.userId);
+    const [allTimeAgg, todayAgg] = await Promise.all([
+      GameSession.aggregate([
+        { $match: { userId: userObjectId, verified: true } },
+        { $group: { _id: '$gameId', bestScore: { $max: '$score' }, plays: { $sum: 1 } } },
+      ]),
+      GameSession.aggregate([
+        { $match: { userId: userObjectId, verified: true, endedAt: { $gte: dayStart } } },
+        { $group: { _id: '$gameId', todayScore: { $sum: '$score' }, todayBest: { $max: '$score' } } },
+      ]),
+    ]);
+
+    const stats = {
+      game1: { bestScore: 0, plays: 0, todayScore: 0, todayBest: 0 },
+      game2: { bestScore: 0, plays: 0, todayScore: 0, todayBest: 0 },
+    };
+    for (const r of allTimeAgg) {
+      if (stats[r._id]) {
+        stats[r._id].bestScore = r.bestScore || 0;
+        stats[r._id].plays = r.plays || 0;
+      }
+    }
+    for (const r of todayAgg) {
+      if (stats[r._id]) {
+        stats[r._id].todayScore = r.todayScore || 0;
+        stats[r._id].todayBest = r.todayBest || 0;
+      }
+    }
+
+    return res.json({ stats });
+  } catch (err) {
+    console.error('[API /api/me/game-stats] Error:', err);
+    return res.status(500).json({ error: 'Failed to fetch game stats.' });
   }
 });
 
@@ -483,6 +648,129 @@ app.get('/api/leaderboard', async (_req, res) => {
   } catch (err) {
     console.error('[API /api/leaderboard] Error:', err);
     return res.status(500).json({ error: 'Failed to fetch leaderboard.' });
+  }
+});
+
+app.get('/api/leaderboard/players', async (_req, res) => {
+  try {
+    const users = await User.find()
+      .sort({ totalEarnedHL: -1, hlBalance: -1, todayWebScore: -1 })
+      .limit(50)
+      .select('username avatar walletAddress hlBalance totalEarnedHL todayWebScore todayDiscordScore')
+      .lean();
+
+    const players = users.map((u) => {
+      const addr = u.walletAddress || '';
+      const shortAddress = addr.length >= 12 ? `${addr.slice(0, 6)}...${addr.slice(-4)}` : '';
+      return {
+        username: u.username,
+        avatar: u.avatar || null,
+        walletAddress: shortAddress,
+        hlBalance: round4(u.hlBalance),
+        totalEarnedHL: round4(u.totalEarnedHL),
+        todayPoints: (u.todayWebScore || 0) + (u.todayDiscordScore || 0),
+      };
+    });
+
+    return res.json({ players });
+  } catch (err) {
+    console.error('[API /api/leaderboard/players] Error:', err);
+    return res.status(500).json({ error: 'Failed to fetch player leaderboard.' });
+  }
+});
+
+app.get('/api/leaderboard/game/:gameId', async (req, res) => {
+  try {
+    const { gameId } = req.params;
+    if (!VALID_GAME_IDS.has(gameId)) {
+      return res.status(400).json({ error: 'Invalid gameId. Expected "game1" or "game2".' });
+    }
+
+    const period = req.query.period === 'all' ? 'all' : 'daily';
+    const matchStage = { gameId, verified: true };
+
+    if (period === 'daily') {
+      const config = await ensureSeasonConfig();
+      const lastLog = await DailyEmissionLog.findOne({ season: config.seasonNumber })
+        .sort({ day: -1 })
+        .select('date')
+        .lean();
+      if (lastLog?.date) {
+        matchStage.endedAt = { $gte: new Date(lastLog.date) };
+      } else {
+        const startOfDay = new Date();
+        startOfDay.setUTCHours(0, 0, 0, 0);
+        matchStage.endedAt = { $gte: startOfDay };
+      }
+    }
+
+    const [rows, totals] = await Promise.all([
+      GameSession.aggregate([
+        { $match: matchStage },
+        {
+          $group: {
+            _id: '$userId',
+            bestScore: { $max: '$score' },
+            totalScore: { $sum: '$score' },
+            plays: { $sum: 1 },
+            lastPlayedAt: { $max: '$endedAt' },
+          },
+        },
+        { $sort: { bestScore: -1, totalScore: -1 } },
+        { $limit: 50 },
+        {
+          $lookup: {
+            from: 'users',
+            localField: '_id',
+            foreignField: '_id',
+            as: 'user',
+          },
+        },
+        { $unwind: { path: '$user', preserveNullAndEmptyArrays: true } },
+        {
+          $project: {
+            _id: 0,
+            userId: { $toString: '$_id' },
+            username: { $ifNull: ['$user.username', 'Player'] },
+            avatar: { $ifNull: ['$user.avatar', null] },
+            bestScore: 1,
+            totalScore: 1,
+            plays: 1,
+            lastPlayedAt: 1,
+          },
+        },
+      ]),
+      GameSession.aggregate([
+        { $match: { gameId, verified: true } },
+        { $group: { _id: null, totalPlays: { $sum: 1 } } },
+      ]),
+    ]);
+
+    const dailyBest = rows.length > 0 ? rows[0].bestScore : 0;
+    let yourBest = null;
+    if (req.session?.userId) {
+      const bestSession = await GameSession.findOne({
+        userId: req.session.userId,
+        gameId,
+        verified: true,
+      })
+        .sort({ score: -1 })
+        .select('score')
+        .lean();
+      yourBest = bestSession ? bestSession.score : 0;
+    }
+
+    return res.json({
+      gameId,
+      period,
+      totalPlays: totals[0]?.totalPlays || 0,
+      dailyBest,
+      yourBest,
+      leaderboard: rows,
+    });
+  } catch (err) {
+    console.error('[API /api/leaderboard/game] Error:', err);
+    return res.status(500).json({ error: 'Failed to fetch game leaderboard.' });
   }
 });
 
@@ -758,16 +1046,41 @@ app.get('/api/auth/providers', (_req, res) => {
     process.env.DISCORD_CLIENT_ID && process.env.DISCORD_CLIENT_ID !== 'your_discord_client_id'
   );
   const google = Boolean(
-    process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_ID !== 'your_google_client_id'
+    process.env.GOOGLE_CLIENT_ID &&
+      process.env.GOOGLE_CLIENT_SECRET &&
+      process.env.GOOGLE_CLIENT_ID !== 'your_google_client_id'
   );
-  res.json({ discord, google });
+  const emailOtp = Boolean(process.env.RESEND_API_KEY);
+  res.json({ discord, google, emailOtp });
 });
 
-app.get('/api/health', (_req, res) => {
+app.get('/api/health', async (_req, res) => {
+  const restMode = process.env.DISCORD_REST_ONLY === 'true';
+  let discordReady = discordReporter.ready;
+  let discordBotTag = discordReporter.client.user?.tag || null;
+  let discordError = null;
+
+  if (restMode) {
+    const rest = await discordReporter.verifyRestConnection(false);
+    discordReady = rest.ok;
+    discordBotTag = rest.botTag;
+    discordError = rest.error;
+  }
+
+  let lastEmission = null;
+  if (mongoose.connection.readyState === 1) {
+    const cfg = await ensureSeasonConfig().catch(() => null);
+    lastEmission = cfg?.lastEmission || null;
+  }
+
   res.json({
-    ok: true,
+    ok: mongoose.connection.readyState === 1,
     mongoState: mongoose.connection.readyState,
-    discordReady: discordReporter.ready,
+    discordMode: restMode ? 'rest' : 'gateway',
+    discordReady,
+    discordBotTag,
+    discordError,
+    lastEmission,
   });
 });
 

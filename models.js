@@ -31,7 +31,7 @@ const seasonConfigSchema = new mongoose.Schema(
     totalSeasonDays: {
       type: Number,
       required: true,
-      default: 100,
+      default: 30,
       min: 1,
     },
     totalSupply: {
@@ -50,13 +50,13 @@ const seasonConfigSchema = new mongoose.Schema(
     dailyWebGamePool: {
       type: Number,
       required: true,
-      default: 7000,
+      default: 21000,
       min: 0,
     },
     dailyDiscordPool: {
       type: Number,
       required: true,
-      default: 3000,
+      default: 9000,
       min: 0,
     },
     emissionChannelId: {
@@ -68,6 +68,16 @@ const seasonConfigSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
       index: true,
+    },
+    lastEmission: {
+      settledAt: { type: Date, default: null },
+      season: { type: Number, default: null },
+      day: { type: Number, default: null },
+      totalEmission: { type: Number, default: 0 },
+      posted: { type: Boolean, default: false },
+      via: { type: String, default: null },
+      reason: { type: String, default: null },
+      channelId: { type: String, default: null },
     },
   },
   { timestamps: true }

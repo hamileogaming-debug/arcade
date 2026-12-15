@@ -105,11 +105,11 @@ async function ensureSeasonConfig() {
     config = await SeasonConfig.create({
       seasonNumber: 1,
       currentDay: 1,
-      totalSeasonDays: 100,
+      totalSeasonDays: 30,
       totalSupply: 1000000,
       remainingSupply: 1000000,
-      dailyWebGamePool: 7000,
-      dailyDiscordPool: 3000,
+      dailyWebGamePool: 21000,
+      dailyDiscordPool: 9000,
       emissionChannelId: process.env.EMISSION_CHANNEL_ID || '',
       isActive: true,
     });
@@ -226,8 +226,8 @@ async function runDailyEmission(discordReporter = null) {
 
     // 5. Post to Discord #daily-emissions
     let discordPostResult = { posted: false, reason: 'No discordReporter provided' };
+    const channelId = seasonConfig.emissionChannelId || process.env.EMISSION_CHANNEL_ID || null;
     if (discordReporter && typeof discordReporter.postDailyEmission === 'function') {
-      const channelId = seasonConfig.emissionChannelId || process.env.EMISSION_CHANNEL_ID;
       discordPostResult = await discordReporter.postDailyEmission({
         channelId,
         season: seasonConfig.seasonNumber,
@@ -241,6 +241,19 @@ async function runDailyEmission(discordReporter = null) {
         topGamers: settlement.topGamers,
       });
     }
+
+    // Persist last emission post status so Admin Panel & /api/health can surface failures
+    seasonConfig.lastEmission = {
+      settledAt,
+      season: seasonConfig.seasonNumber,
+      day: settledDay,
+      totalEmission: settlement.totalEmission,
+      posted: Boolean(discordPostResult?.posted),
+      via: discordPostResult?.via || null,
+      reason: discordPostResult?.reason || (discordPostResult?.posted ? 'Posted successfully' : 'Unknown error'),
+      channelId: discordPostResult?.channelId || channelId,
+    };
+    await seasonConfig.save();
 
     return {
       status: 'settled',

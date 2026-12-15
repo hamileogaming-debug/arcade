@@ -82,7 +82,65 @@ class DiscordReporter {
       intents: [GatewayIntentBits.Guilds],
     });
     this.ready = false;
+    this._restCache = {
+      checkedAt: 0,
+      ok: false,
+      botTag: null,
+      error: 'Not checked yet',
+    };
     this._bindEvents();
+  }
+
+  async verifyRestConnection(force = false) {
+    const now = Date.now();
+    if (!force && now - this._restCache.checkedAt < 60_000) {
+      return this._restCache;
+    }
+
+    const token = process.env.DISCORD_BOT_TOKEN;
+    if (!token || token === 'your_discord_bot_token') {
+      this._restCache = {
+        checkedAt: now,
+        ok: false,
+        botTag: null,
+        error: 'DISCORD_BOT_TOKEN is not configured',
+      };
+      return this._restCache;
+    }
+
+    try {
+      const res = await fetch('https://discord.com/api/v10/users/@me', {
+        headers: { Authorization: `Bot ${token}` },
+      });
+      if (!res.ok) {
+        this._restCache = {
+          checkedAt: now,
+          ok: false,
+          botTag: null,
+          error: `Discord REST /users/@me returned HTTP ${res.status}`,
+        };
+        return this._restCache;
+      }
+      const botUser = await res.json();
+      const tag = botUser.discriminator && botUser.discriminator !== '0'
+        ? `${botUser.username}#${botUser.discriminator}`
+        : botUser.username;
+      this._restCache = {
+        checkedAt: now,
+        ok: true,
+        botTag: tag || botUser.id,
+        error: null,
+      };
+      return this._restCache;
+    } catch (err) {
+      this._restCache = {
+        checkedAt: now,
+        ok: false,
+        botTag: null,
+        error: err.message || 'Discord REST request failed',
+      };
+      return this._restCache;
+    }
   }
 
   _bindEvents() {
@@ -190,8 +248,11 @@ class DiscordReporter {
 
   async start() {
     if (process.env.DISCORD_REST_ONLY === 'true') {
-      console.log('[Discord Reporter] DISCORD_REST_ONLY=true — using Discord REST API (hl-bot holds Gateway).');
-      return false;
+      const restStatus = await this.verifyRestConnection(true);
+      console.log(
+        `[Discord Reporter] DISCORD_REST_ONLY=true — REST check: ${restStatus.ok ? `OK (${restStatus.botTag})` : `FAILED (${restStatus.error})`}`
+      );
+      return restStatus.ok;
     }
     const token = process.env.DISCORD_BOT_TOKEN;
     if (!token || token === 'your_discord_bot_token') {

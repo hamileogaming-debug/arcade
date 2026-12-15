@@ -16,11 +16,11 @@ app.use(express.static(path.join(__dirname, 'public')));
 const season = {
   seasonNumber: 1,
   currentDay: 14,
-  totalSeasonDays: 100,
+  totalSeasonDays: 30,
   totalSupply: 1000000,
-  remainingSupply: 870000,
-  dailyWebGamePool: 7000,
-  dailyDiscordPool: 3000,
+  remainingSupply: 610000,
+  dailyWebGamePool: 21000,
+  dailyDiscordPool: 9000,
 };
 
 let loggedIn = true;
@@ -95,7 +95,60 @@ app.get('/api/my-rewards', (_req, res) => {
 });
 
 app.get('/api/auth/providers', (_req, res) => {
-  res.json({ discord: true, google: true });
+  res.json({ discord: true, google: false, emailOtp: true });
+});
+
+app.get('/api/me/game-stats', (_req, res) => {
+  if (!loggedIn) return res.status(401).json({ error: 'Login required.' });
+  res.json({
+    stats: {
+      game1: { bestScore: 1290, plays: 4, todayScore: 1850, todayBest: 1290 },
+      game2: { bestScore: 4820, plays: 3, todayScore: 2350, todayBest: 4820 },
+    },
+  });
+});
+
+app.get('/api/leaderboard/players', (_req, res) => {
+  const players = demoUsers
+    .map((u) => {
+      const addr = u.walletAddress || '';
+      const shortAddress = addr.length >= 12 ? `${addr.slice(0, 6)}...${addr.slice(-4)}` : '';
+      return {
+        username: u.username,
+        avatar: u.avatar,
+        walletAddress: shortAddress,
+        hlBalance: round4(u.hlBalance),
+        totalEarnedHL: round4(u.totalEarnedHL),
+        todayPoints: u.todayWebScore + u.todayDiscordScore,
+      };
+    })
+    .sort((a, b) => b.totalEarnedHL - a.totalEarnedHL);
+  res.json({ players });
+});
+
+app.get('/api/leaderboard/game/:gameId', (req, res) => {
+  const { gameId } = req.params;
+  const rows =
+    gameId === 'game1'
+      ? [
+          { userId: 'u2', username: 'CyberNova', avatar: '/games/game1/snake-phobia/icon.svg', bestScore: 1840, totalScore: 6850, plays: 5 },
+          { userId: 'u1', username: 'HL_Champion (You)', avatar: null, bestScore: 1290, totalScore: 4200, plays: 4 },
+          { userId: 'u3', username: 'PixelVanguard', avatar: '/games/game2/space-shooter/icon.svg', bestScore: 950, totalScore: 3100, plays: 4 },
+          { userId: 'u4', username: 'ArcadeKnight', avatar: null, bestScore: 720, totalScore: 1950, plays: 3 },
+        ]
+      : [
+          { userId: 'u1', username: 'HL_Champion (You)', avatar: null, bestScore: 4820, totalScore: 9400, plays: 3 },
+          { userId: 'u2', username: 'CyberNova', avatar: '/games/game2/space-shooter/icon.svg', bestScore: 4100, totalScore: 7600, plays: 2 },
+          { userId: 'u4', username: 'ArcadeKnight', avatar: null, bestScore: 2250, totalScore: 4100, plays: 3 },
+        ];
+  res.json({
+    gameId,
+    period: req.query.period === 'all' ? 'all' : 'daily',
+    totalPlays: rows.reduce((a, r) => a + r.plays, 0),
+    dailyBest: rows[0]?.bestScore || 0,
+    yourBest: rows.find((r) => r.userId === 'u1')?.bestScore || 0,
+    leaderboard: rows,
+  });
 });
 
 app.get('/api/me', (_req, res) => {
